@@ -11,6 +11,7 @@ export type NotificacionUsuario = {
   titulo: string;
   cuerpo: string;
   leida: boolean;
+  enlace?: string | null;
 };
 
 export async function getNotificacionesUsuario(
@@ -22,7 +23,7 @@ export async function getNotificacionesUsuario(
     const supabase = createClient();
     const { data, error } = await supabase
       .from("notificaciones_usuario")
-      .select("id, created_at, user_id, tipo, titulo, cuerpo, leida")
+      .select("id, created_at, user_id, tipo, titulo, cuerpo, leida, enlace")
       .eq("user_id", user.id)
       .eq("leida", false)
       .order("created_at", { ascending: false })
@@ -44,6 +45,7 @@ export async function crearNotificacionUsuario(params: {
   titulo: string;
   cuerpo: string;
   tipo?: string;
+  enlace?: string;
 }): Promise<boolean> {
   try {
     const admin = createAdminClient();
@@ -52,6 +54,7 @@ export async function crearNotificacionUsuario(params: {
       titulo: params.titulo,
       cuerpo: params.cuerpo,
       tipo: params.tipo ?? "suscripcion",
+      enlace: params.enlace ?? null,
     });
     if (error) {
       if (!isBillingSchemaMissing(error)) {

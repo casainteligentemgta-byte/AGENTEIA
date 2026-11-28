@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Loader2, ArrowLeft, Wrench, Car } from "lucide-react";
 import { BrandLogo } from "@/components/app/brand-logo";
 import { recordPortalLoginAction } from "@/app/actions/portal-login";
+import { avisarNuevoRegistroAction } from "@/app/actions/avisar-registro";
 import {
   forgotPasswordHref,
   googleAuthErrorMessage,
@@ -73,6 +74,12 @@ function LoginForm() {
           },
         });
         if (error) throw error;
+        void avisarNuevoRegistroAction({
+          email,
+          origen: isAppFlow ? "smarttaller_dueno" : "smarttaller_taller",
+        }).catch(() => {
+          /* soft-fail: no bloquear UI */
+        });
         setMessage({
           type: "success",
           text: "Cuenta creada. Revisa tu correo para confirmar o inicia sesión.",
