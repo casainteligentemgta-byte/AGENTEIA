@@ -8,7 +8,7 @@ import { BrandLogo } from "@/components/app/brand-logo";
 import { getBrand } from "@/lib/brand";
 import { createClient } from "@/lib/supabase/client";
 import { recordPortalLoginAction } from "@/app/actions/portal-login";
-import { notifySmartImportRegistrationAction } from "@/app/actions/notify-registration";
+import { avisarNuevoRegistroAction } from "@/app/actions/avisar-registro";
 import {
   canonicalizeImportacionPath,
   IMPORTACION_BASE,
@@ -76,7 +76,7 @@ function ImportacionLoginFormInner() {
           },
         });
         if (error) throw error;
-        void notifySmartImportRegistrationAction({ email }).catch(() => {
+        void avisarNuevoRegistroAction({ email, origen: "smartimport" }).catch(() => {
           /* soft-fail: no bloquear UI */
         });
         if (data.session) {

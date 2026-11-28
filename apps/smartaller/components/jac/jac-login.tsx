@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Loader2, Lock, Mail } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { recordPortalLoginAction } from "@/app/actions/portal-login";
+import { avisarNuevoRegistroAction } from "@/app/actions/avisar-registro";
 import {
   forgotPasswordHref,
   googleAuthErrorMessage,
@@ -63,6 +64,9 @@ function JacLoginForm() {
           options: { emailRedirectTo: authEmailCallbackUrl(effectiveRedirect) },
         });
         if (error) throw error;
+        void avisarNuevoRegistroAction({ email, origen: "jac" }).catch(() => {
+          /* soft-fail: no bloquear UI */
+        });
         setMessage({ type: "success", text: copy.signupSuccess });
         setMode("login");
       }

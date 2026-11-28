@@ -6,6 +6,7 @@ import { getUser } from "@/lib/supabase/server";
 import { getOrEnsurePerfil } from "@/lib/data/perfil";
 import { ensureTallerForUser } from "@/lib/taller";
 import { notifyAdminTelegram } from "@/lib/telegram";
+import { notificarMasters } from "@/lib/avisos/admin";
 import { getAppBaseUrl } from "@/lib/app-url";
 import { getBrand } from "@/lib/brand";
 import { PAGO_MOVIL } from "@/lib/billing/pago-movil";
@@ -27,6 +28,7 @@ function revalidatePagos() {
   revalidatePath("/app");
   revalidatePath("/dashboard");
   revalidatePath("/portales/master/pagos");
+  revalidatePath("/portales/master");
 }
 
 async function uploadComprobante(
@@ -140,6 +142,12 @@ export async function reportarPagoAction(formData: FormData): Promise<PagoAction
     `🤖 ${getBrand().copy.telegram.botLabel}`,
   ].join("\n");
   await notifyAdminTelegram(text);
+  await notificarMasters({
+    tipo: "reporte_pago",
+    titulo: "Nuevo reporte de Pago Móvil",
+    cuerpo: `${user.email ?? user.id} · ${plan.nombre} · ${parsed.data.monto} ${parsed.data.moneda} · Ref. ${parsed.data.referencia}${comprobantePath ? " · con comprobante" : " · sin comprobante"}`,
+    enlace: "/portales/master/pagos",
+  });
 
   revalidatePagos();
   return { success: true };
@@ -204,5 +212,7 @@ export async function marcarNotificacionLeidaAction(
   }
   revalidatePath("/app");
   revalidatePath("/dashboard");
+  revalidatePath("/portales/master");
+  revalidatePath("/portales/master/pagos");
   return { success: true };
 }

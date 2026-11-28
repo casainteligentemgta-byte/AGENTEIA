@@ -3,6 +3,7 @@ import Link from "next/link";
 import { listMasterTalleresAction } from "@/app/actions/portal-master";
 import { listExoneracionesAction } from "@/app/actions/pagos-admin";
 import { PortalShell } from "@/components/portal/PortalShell";
+import { MasterAvisos } from "@/components/portal/MasterAvisos";
 import { MasterPagosQueue, type ReportePagoAdmin } from "@/components/portal/MasterPagosQueue";
 import { MasterExoneracionesPanel } from "@/components/portal/MasterExoneracionesPanel";
 import { requireMasterVerTodo } from "@/lib/portal/roles";
@@ -79,6 +80,8 @@ export default async function PortalMasterPagosPage() {
           Editor de Supabase.
         </p>
       ) : null}
+
+      <MasterAvisos />
 
       <section className="mb-10">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">

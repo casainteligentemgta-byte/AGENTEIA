@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
+import { avisarNuevoRegistro } from "@/lib/avisos/admin";
 import { recordPortalLoginAction } from "@/app/actions/portal-login";
 import { markPasswordRecoverySession } from "@/lib/auth/password-recovery-cookies";
 import {
@@ -28,6 +29,23 @@ export async function GET(request: Request) {
     const supabase = createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
+      if (!recoveryFlow) {
+        // Registro con Google (u otro proveedor): avisa al admin si la cuenta es nueva.
+        // El dedup vive en la base; soft-fail para no bloquear el login.
+        try {
+          const { data: sessionUser } = await supabase.auth.getUser();
+          const u = sessionUser.user;
+          const creada = u?.created_at ? Date.parse(u.created_at) : NaN;
+          if (u?.email && Number.isFinite(creada) && Date.now() - creada < 3 * 60 * 1000) {
+            await avisarNuevoRegistro(
+              u.email,
+              u.app_metadata?.provider === "google" ? "google" : "email"
+            );
+          }
+        } catch {
+          /* soft-fail */
+        }
+      }
       if (recoveryFlow) {
         markPasswordRecoverySession();
       } else if (logLogin) {

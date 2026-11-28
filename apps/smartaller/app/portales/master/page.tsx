@@ -14,6 +14,7 @@ import { MasterAislamientoPanel } from "@/components/portal/MasterAislamientoPan
 import { MasterDemoAccessPanel } from "@/components/portal/MasterDemoAccessPanel";
 import { MasterRolesPanel } from "@/components/portal/MasterRolesPanel";
 import { PortalShell } from "@/components/portal/PortalShell";
+import { MasterAvisos } from "@/components/portal/MasterAvisos";
 import { IMPORTACION_BASE } from "@/lib/importacion/paths";
 import { resolvePortalAccess, requirePortalRole } from "@/lib/portal/roles";
 import { getUser } from "@/lib/supabase/server";
@@ -83,6 +84,8 @@ export default async function PortalMasterPage() {
           : "Visión acotada a talleres asignados (sin ver_todo)."
       }
     >
+      {verTodo ? <MasterAvisos /> : null}
+
       {verTodo ? (
         <div className="mb-6 flex flex-wrap gap-3">
           <Link
