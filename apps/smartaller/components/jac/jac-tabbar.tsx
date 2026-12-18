@@ -11,6 +11,11 @@ export function JacTabbar({ embedded = false }: { embedded?: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
   const copy = getBrand().copy.owner;
+
+  if (!embedded && pathname.startsWith("/app/centros")) {
+    return null;
+  }
+
   const items = [
     { href: "/app", label: copy.tabInicio, icon: Home },
     { href: "/app/timeline", label: copy.tabCitas, icon: CalendarDays },
