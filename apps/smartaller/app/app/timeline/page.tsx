@@ -6,10 +6,28 @@ import {
   TimelineCategoriaChips,
   TimelineFiltroCategorias,
 } from "@/components/app/timeline-filtro-categorias";
+import { JacOwnerCitas } from "@/components/jac/jac-owner-citas";
+import { getBrand } from "@/lib/brand";
+import {
+  deriveCitaEstado,
+  deriveCitaRecommendation,
+  extractIsoDateKey,
+  hourInCaracas,
+  inferJacServiceIconId,
+  stripJacBrand,
+  todayCaracasKey,
+  type JacCitaItem,
+  type JacHistorialItem,
+} from "@/lib/brand/jac-citas";
 import { getAlertasUsuario } from "@/lib/data/alertas";
 import { getTimelineUsuario } from "@/lib/data/timeline";
+import { getUserVehiculos } from "@/lib/data/user-vehicles";
+import { getResumenTallerVehiculo } from "@/lib/data/vehicle-history";
 import { CATEGORIAS_VEHICULO, type CategoriaVehiculoId } from "@/lib/schemas/categoria-vehiculo";
+import { createClient, getUser } from "@/lib/supabase/server";
+import { getEtiquetaVehiculo, getValorOdometro } from "@/lib/vehicles/format";
 import { etiquetaCategoria } from "@/lib/vehicles/inferir-categorias-evento";
+import { buildVehicleHealthSummary } from "@/lib/vehicles/vehicle-health";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +42,127 @@ function parseCategoriaFiltro(raw?: string): CategoriaVehiculoId | null {
   return parsed ?? null;
 }
 
+async function renderJacCitasPage() {
+  const brand = getBrand();
+  const [user, vehiculos, eventos] = await Promise.all([
+    getUser(),
+    getUserVehiculos(),
+    getTimelineUsuario(null),
+  ]);
+
+  const rawName =
+    (typeof user?.user_metadata?.full_name === "string" && user.user_metadata.full_name) ||
+    user?.email?.split("@")[0] ||
+    "";
+  const nombre = rawName.split(" ")[0] ?? "";
+  const todayKey = todayCaracasKey();
+  const hour = hourInCaracas();
+  const saludo = hour < 12 ? "Buenos días" : hour < 19 ? "Buenas tardes" : "Buenas noches";
+
+  const resumenes = await Promise.all(
+    vehiculos.map(async (vehiculo) => {
+      const resumen = await getResumenTallerVehiculo(vehiculo.id, vehiculo.placa);
+      const kmActual = getValorOdometro(vehiculo);
+      const salud = buildVehicleHealthSummary(vehiculo.tipo_vehiculo, resumen, kmActual);
+      return { vehiculo, resumen, salud };
+    })
+  );
+
+  // Resolver nombres de talleres para vehículos que tengan taller_id pero sin ultimoCentro
+  const missingTallerIds = [
+    ...new Set(
+      resumenes
+        .filter((r) => !r.resumen.ultimoCentro && r.vehiculo.taller_id)
+        .map((r) => r.vehiculo.taller_id as string)
+    ),
+  ];
+
+  const tallerNames = new Map<string, string>();
+  if (missingTallerIds.length > 0) {
+    const supabase = createClient();
+    const { data: talleres } = await supabase
+      .from("talleres")
+      .select("id, nombre")
+      .in("id", missingTallerIds);
+    for (const t of talleres ?? []) {
+      if (t.id && t.nombre) tallerNames.set(t.id, t.nombre);
+    }
+  }
+
+  const citas: JacCitaItem[] = [];
+  for (const { vehiculo, resumen, salud } of resumenes) {
+    const vehiculoNombre =
+      stripJacBrand(vehiculo.modelo) ||
+      stripJacBrand(getEtiquetaVehiculo(vehiculo)) ||
+      "Vehículo";
+    const rawTaller =
+      resumen.ultimoCentro ||
+      (vehiculo.taller_id ? tallerNames.get(vehiculo.taller_id) ?? null : null);
+    const tallerNombre = rawTaller ? stripJacBrand(rawTaller) || rawTaller : null;
+    const { servicioSugerido, categoriasSugeridas, recomendacion } =
+      deriveCitaRecommendation(salud.categorias);
+
+    for (const rec of resumen.recordatoriosPendientes) {
+      const fechaKey = extractIsoDateKey(rec.fecha_programada);
+      if (!fechaKey) continue;
+      citas.push({
+        id: rec.id,
+        vehiculoId: vehiculo.id,
+        vehiculoNombre,
+        placa: vehiculo.placa,
+        color: vehiculo.color ?? null,
+        fechaKey,
+        kilometrajeObjetivo: rec.kilometraje_objetivo,
+        tallerNombre,
+        estado: deriveCitaEstado(fechaKey, todayKey),
+        servicioSugerido,
+        categoriasSugeridas,
+        recomendacion,
+      });
+    }
+  }
+
+  citas.sort((a, b) => a.fechaKey.localeCompare(b.fechaKey));
+
+  const vehiculoModeloById = new Map(
+    vehiculos.map((v) => [
+      v.id,
+      stripJacBrand(v.modelo) || stripJacBrand(getEtiquetaVehiculo(v)) || "Vehículo",
+    ])
+  );
+
+  const historial: JacHistorialItem[] = eventos.map((e) => ({
+    id: e.id,
+    vehiculoId: e.vehiculoId,
+    vehiculoNombre:
+      vehiculoModeloById.get(e.vehiculoId) || stripJacBrand(e.vehiculoLabel) || "Vehículo",
+    placa: e.placa,
+    fechaIso: e.fecha,
+    descripcion: e.descripcion,
+    kilometraje: e.kilometraje,
+    costo: e.costo,
+    iconoId: inferJacServiceIconId(e.descripcion, e.categorias),
+  }));
+
+  return (
+    <JacOwnerCitas
+      logoSrc={brand.assets.logoOnLight}
+      logoAlt={brand.copy.name}
+      nombre={nombre}
+      saludo={saludo}
+      todayKey={todayKey}
+      citas={citas}
+      historial={historial}
+      primaryVehiculoId={vehiculos[0]?.id ?? null}
+    />
+  );
+}
+
 export default async function TimelinePage({ searchParams }: PageProps) {
+  if (getBrand().id === "jac") {
+    return renderJacCitasPage();
+  }
+
   const categoriaFiltro = parseCategoriaFiltro(searchParams.categoria);
   const [eventos, alertas] = await Promise.all([
     getTimelineUsuario(categoriaFiltro),
