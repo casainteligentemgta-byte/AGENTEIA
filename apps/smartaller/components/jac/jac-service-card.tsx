@@ -6,6 +6,7 @@ import {
   Shield,
   Wrench,
 } from "lucide-react";
+import { JacCategoryIcon, hasJacCategoryIcon } from "@/components/jac/jac-category-icons";
 import { getBrand } from "@/lib/brand";
 import { getJacServiceTheme } from "@/lib/brand/jac-theme";
 import type { EstadoCategoriaValue } from "@/lib/schemas/categoria-vehiculo";
@@ -64,7 +65,11 @@ export function JacServiceCard({
         className="flex h-11 w-11 items-center justify-center rounded-full"
         style={{ backgroundColor: theme.bg, color: theme.fg }}
       >
-        <Icon className="h-5 w-5" />
+        {hasJacCategoryIcon(id) ? (
+          <JacCategoryIcon id={id} className="h-[66%] w-[66%]" />
+        ) : (
+          <Icon className="h-5 w-5" />
+        )}
       </div>
       <p className="jac-title mt-3 text-[15px] text-[#1c1c22]">{title}</p>
       <p className="mt-1 text-[13px] font-semibold" style={{ color: statusColor }}>
