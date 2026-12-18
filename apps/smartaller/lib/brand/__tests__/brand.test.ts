@@ -1,8 +1,16 @@
 import assert from "node:assert/strict";
+import { readFileSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, it } from "node:test";
 import { DEFAULT_BRAND_ID, getBrand, getBrandId, parseBrandId } from "@/lib/brand";
 import { JAC_MODELS_PROVISIONAL } from "@/lib/brand/jac-models";
-import { getJacCarPhoto, JAC_LOGIN_HERO_PHOTO } from "@/lib/brand/jac-photos";
+import {
+  getJacCarPhoto,
+  JAC_LOGIN_HERO_PHOTO,
+  JAC_LOGIN_HERO_POSTER,
+  JAC_LOGIN_HERO_VIDEO,
+} from "@/lib/brand/jac-photos";
 import {
   applyVehicleBrandFields,
   isAllowedModelo,
@@ -65,13 +73,21 @@ describe("jac catalog", () => {
     process.env.NEXT_PUBLIC_BRAND = "jac";
     const brand = getBrand();
     assert.equal(brand.copy.name, "JAC Taller");
-    assert.equal(brand.copy.loginScreen.title, "Bienvenido a JAC Taller");
+    assert.equal(brand.copy.loginScreen.title, "Bienvenido");
     assert.equal(
       brand.copy.loginScreen.subtitle,
-      "El cuidado de su JAC, con el respaldo de la marca."
+      "Consulte el estado de su vehículo y gestione sus citas de servicio."
     );
     assert.equal(brand.copy.loginScreen.ownerTab, "Propietario");
-    assert.equal(brand.copy.loginScreen.submit, "Iniciar sesión");
+    assert.equal(brand.copy.loginScreen.ownerHint, "Mi vehículo");
+    assert.equal(brand.copy.loginScreen.workshopHint, "Concesionario");
+    assert.equal(brand.copy.loginScreen.badge, "TALLER");
+    assert.equal(brand.copy.loginScreen.authorizedEyebrow, "SERVICIO AUTORIZADO");
+    assert.equal(
+      brand.copy.loginScreen.authorizedLine,
+      "Su vehículo, siempre en las mejores manos."
+    );
+    assert.equal(brand.copy.loginScreen.submit, "Iniciar sesión →");
     assert.equal(brand.copy.loginScreen.forgot, "¿Olvidó su contraseña?");
     assert.equal(brand.copy.loginScreen.signup, "Crear cuenta");
     assert.equal(brand.copy.categories.neumaticos, "Neumáticos");
@@ -104,6 +120,8 @@ describe("jac catalog", () => {
     assert.ok(getJacCarPhoto("Hunter").endsWith("venezolana-pro.webp"));
     assert.ok(getJacCarPhoto("modelo-raro").endsWith("fallback.webp"));
     assert.ok(JAC_LOGIN_HERO_PHOTO.endsWith("tepuy-pro.webp"));
+    assert.ok(JAC_LOGIN_HERO_VIDEO.endsWith("lavenezolana-loop.mp4"));
+    assert.ok(JAC_LOGIN_HERO_POSTER.endsWith("lavenezolana-poster.webp"));
     assert.equal(brand.copy.portalesNavLabel, "Inicio");
     assert.equal(brand.copy.portalesBackLabel, "Volver al inicio");
     assert.equal(brand.copy.portalesHomeLink, "Ir al inicio");
@@ -160,5 +178,30 @@ describe("intervalos", () => {
     assert.equal(brand.maintenance.source, "factory-pending");
     assert.equal(getNextServiceInterval("T8 Pro").km, 5000);
     assert.equal(getNextServiceInterval("T8 Pro").months, 6);
+  });
+});
+
+describe("login JAC video enmarcado", () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+  const read = (rel: string) => readFileSync(join(root, rel), "utf8");
+
+  it("el clip cabe en web y el login lo usa con autoplay silencioso", () => {
+    const videoPath = join(root, "public", JAC_LOGIN_HERO_VIDEO.replace(/^\//, ""));
+    const posterPath = join(root, "public", JAC_LOGIN_HERO_POSTER.replace(/^\//, ""));
+    const videoBytes = statSync(videoPath).size;
+    assert.ok(videoBytes > 100_000, "el mp4 debe existir");
+    assert.ok(videoBytes < 3 * 1024 * 1024, "el mp4 debe pesar menos de 3 MB");
+    assert.ok(statSync(posterPath).size > 1_000);
+
+    const login = read("components/jac/jac-login.tsx");
+    const hero = read("components/jac/jac-hero-video.tsx");
+    assert.match(login, /JacHeroVideo/);
+    assert.match(login, /copy\.signup/);
+    assert.match(hero, /playsInline/);
+    assert.match(hero, /prefers-reduced-motion/);
+    const smarttallerLogin = read("app/login/page.tsx");
+    assert.match(smarttallerLogin, /Tipo de cuenta/);
+    assert.match(smarttallerLogin, /¿Olvidaste tu contraseña\?/);
+    assert.match(smarttallerLogin, /Dueño/);
   });
 });
