@@ -71,11 +71,38 @@ const PATHS: Record<string, ReactNode> = {
   ),
 };
 
+const GENERAL_WRENCH_24 = (
+  <>
+    <path
+      d="M20.3 8.2a5.2 5.2 0 0 1-6.9 4.85L7.1 19.35a2.15 2.15 0 0 1-3.04-3.04l6.3-6.3A5.2 5.2 0 0 1 15.8 3.7l-2.15 2.15 3.3 3.3 2.15-2.15c.4.68.6 1.45.6 2.2z"
+      fill="currentColor"
+      opacity={0.28}
+    />
+    <path
+      d="M7.35 18.05 13.5 11.9a4 4 0 0 0 1.15-2.55L16.9 11.6 8.6 19.9a.9.9 0 0 1-1.25-1.25z"
+      fill="currentColor"
+    />
+  </>
+);
+
 export function hasJacCategoryIcon(id: string): boolean {
-  return id === "cauchos" || id in PATHS;
+  return id === "cauchos" || id === "general" || id in PATHS;
 }
 
 export function JacCategoryIcon({ id, className }: { id: string; className?: string }) {
+  if (id === "general") {
+    return (
+      <svg
+        viewBox="0 0 24 24"
+        className={className}
+        aria-hidden="true"
+        focusable="false"
+        style={{ overflow: "visible" }}
+      >
+        {GENERAL_WRENCH_24}
+      </svg>
+    );
+  }
   const content = PATHS[id === "cauchos" ? "neumaticos" : id];
   if (!content) return null;
   return (
