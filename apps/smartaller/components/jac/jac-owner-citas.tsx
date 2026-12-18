@@ -837,6 +837,13 @@ export function JacOwnerCitas({
           ) : null}
         </>
       )}
+
+      {/* Degradado suave detrás de la barra inferior flotante (como en el diseño aprobado) */}
+      <div
+        aria-hidden="true"
+        data-testid="jac-citas-tabbar-fade"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-20 h-[130px] bg-[linear-gradient(to_bottom,rgba(243,244,248,0),rgba(243,244,248,0.96)_62%,#f3f4f8_100%)]"
+      />
     </div>
   );
 }
