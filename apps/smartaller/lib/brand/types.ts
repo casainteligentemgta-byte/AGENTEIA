@@ -119,6 +119,13 @@ export type BrandLoginScreenCopy = {
   authError: string;
   google: string;
   backHome: string;
+  /** Píldora superior derecha (solo JAC). */
+  badge?: string;
+  authorizedEyebrow?: string;
+  authorizedLine?: string;
+  ownerHint?: string;
+  workshopHint?: string;
+  videoAria?: string;
 };
 
 export type BrandOwnerCopy = {

@@ -61,3 +61,7 @@ export function getJacCarPhoto(modelo?: string | null): string {
 
 /** Foto de login (Tepuy Pro, maqueta aprobada). */
 export const JAC_LOGIN_HERO_PHOTO = JAC_CAR_PHOTOS["tepuy-pro"];
+
+/** Clip oficial La Venezolana (jacvenezuela.com), recortado y sin audio. */
+export const JAC_LOGIN_HERO_VIDEO = "/brands/jac/lavenezolana-loop.mp4";
+export const JAC_LOGIN_HERO_POSTER = "/brands/jac/lavenezolana-poster.webp";
