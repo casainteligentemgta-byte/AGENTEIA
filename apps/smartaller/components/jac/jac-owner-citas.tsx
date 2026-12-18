@@ -306,7 +306,7 @@ export function JacOwnerCitas({
 
   return (
     <div className="min-h-dvh bg-[#f3f4f8] pb-28 text-[#1c1c22]">
-      <header className="flex items-center justify-between px-5 pt-[max(0.85rem,env(safe-area-inset-top))]">
+      <header className="flex items-center justify-between px-5 pt-[max(0.5rem,env(safe-area-inset-top))]">
         <Image
           src={logoSrc}
           alt={logoAlt}
@@ -323,7 +323,7 @@ export function JacOwnerCitas({
         </div>
       </header>
 
-      <section className="px-5 pt-[18px]">
+      <section className="px-5 pt-2">
         <h1 className="jac-title text-[26px] font-bold leading-[1.2] tracking-[-0.035em] text-[#1c1c22]">
           Sus citas
         </h1>
@@ -336,7 +336,7 @@ export function JacOwnerCitas({
       <div
         role="tablist"
         aria-label="Vista de citas"
-        className="mx-5 mt-[18px] flex rounded-[16px] bg-[#e6e7ee] p-1"
+        className="mx-5 mt-2.5 flex rounded-[16px] bg-[#e6e7ee] p-1"
       >
         <button
           type="button"
@@ -345,8 +345,8 @@ export function JacOwnerCitas({
           onClick={() => setActiveTab("proximas")}
           className={
             activeTab === "proximas"
-              ? "flex-1 rounded-[12px] bg-white py-2.5 text-center text-[13.5px] font-semibold text-[#1c1c22] shadow-[0_2px_8px_rgba(20,20,30,0.08)] transition"
-              : "flex-1 rounded-[12px] py-2.5 text-center text-[13.5px] font-semibold text-[#6a6a74] transition"
+              ? "flex-1 rounded-[12px] bg-white py-2 text-center text-[13.5px] font-semibold text-[#1c1c22] shadow-[0_2px_8px_rgba(20,20,30,0.08)] transition"
+              : "flex-1 rounded-[12px] py-2 text-center text-[13.5px] font-semibold text-[#6a6a74] transition"
           }
         >
           Próximas
@@ -358,8 +358,8 @@ export function JacOwnerCitas({
           onClick={() => setActiveTab("historial")}
           className={
             activeTab === "historial"
-              ? "flex-1 rounded-[12px] bg-white py-2.5 text-center text-[13.5px] font-semibold text-[#1c1c22] shadow-[0_2px_8px_rgba(20,20,30,0.08)] transition"
-              : "flex-1 rounded-[12px] py-2.5 text-center text-[13.5px] font-semibold text-[#6a6a74] transition"
+              ? "flex-1 rounded-[12px] bg-white py-2 text-center text-[13.5px] font-semibold text-[#1c1c22] shadow-[0_2px_8px_rgba(20,20,30,0.08)] transition"
+              : "flex-1 rounded-[12px] py-2 text-center text-[13.5px] font-semibold text-[#6a6a74] transition"
           }
         >
           Historial
@@ -381,8 +381,8 @@ export function JacOwnerCitas({
       ) : (
         <>
           {/* Calendario mensual */}
-          <section className="mx-4 mt-[14px] rounded-[22px] bg-white px-[14px] pb-3 pt-[14px] shadow-[0_6px_20px_rgba(20,20,30,0.05)]">
-            <div className="flex items-center justify-between px-1.5 pb-2.5">
+          <section className="mx-4 mt-2.5 rounded-[22px] bg-white px-[14px] pb-2 pt-2.5 shadow-[0_6px_20px_rgba(20,20,30,0.05)]">
+            <div className="flex items-center justify-between px-1.5 pb-1.5">
               <h2 className="jac-title text-[17px] font-bold tracking-[-0.025em] text-[#1c1c22]">
                 {formatMonthTitle(viewYear, viewMonth)}
               </h2>
@@ -410,7 +410,7 @@ export function JacOwnerCitas({
               {WEEKDAY_HEADERS.map((wd) => (
                 <span
                   key={wd}
-                  className="py-1.5 text-[11px] font-bold tracking-[0.04em] text-[#8a8a95]"
+                  className="py-1 text-[11px] font-bold tracking-[0.04em] text-[#8a8a95]"
                 >
                   {wd}
                 </span>
@@ -445,7 +445,7 @@ export function JacOwnerCitas({
                         setSelectedCitaId(citaEnDia.id);
                         setShowRescheduleNote(false);
                       }}
-                      className="flex h-[37px] flex-col items-center justify-center text-[14px] font-semibold text-[#1c1c22]"
+                      className="flex h-8 flex-col items-center justify-center text-[14px] font-semibold text-[#1c1c22]"
                       aria-label={`Ver cita del ${formatCitaDateLong(cell.dateKey)}`}
                     >
                       {content}
@@ -458,8 +458,8 @@ export function JacOwnerCitas({
                     key={cell.dateKey}
                     className={
                       cell.inCurrentMonth
-                        ? "flex h-[37px] flex-col items-center justify-center text-[14px] font-semibold text-[#1c1c22]"
-                        : "flex h-[37px] flex-col items-center justify-center text-[14px] font-semibold text-[#c3c4cd]"
+                        ? "flex h-8 flex-col items-center justify-center text-[14px] font-semibold text-[#1c1c22]"
+                        : "flex h-8 flex-col items-center justify-center text-[14px] font-semibold text-[#c3c4cd]"
                     }
                   >
                     {content}
@@ -468,7 +468,7 @@ export function JacOwnerCitas({
               })}
             </div>
 
-            <div className="mt-2 flex justify-center gap-4 text-[11.5px] font-semibold text-[#5b5b66]">
+            <div className="mt-1.5 flex justify-center gap-4 text-[11.5px] font-semibold text-[#5b5b66]">
               <span className="flex items-center gap-1.5">
                 <b className="inline-block h-2 w-2 rounded-full bg-[#1c1c22]" />
                 Cita confirmada
@@ -482,13 +482,13 @@ export function JacOwnerCitas({
 
           {/* Tarjeta de próxima cita */}
           {featuredCita && featuredBadge ? (
-            <article className="mx-4 mt-4 rounded-[22px] bg-white p-[18px] shadow-[0_6px_20px_rgba(20,20,30,0.05)]">
+            <article className="mx-4 mt-2.5 rounded-[22px] bg-white px-[18px] pb-4 pt-3 shadow-[0_6px_20px_rgba(20,20,30,0.05)]">
               <div className="flex items-center gap-[14px]">
-                <div className="flex h-[70px] w-[62px] shrink-0 flex-col items-center justify-center rounded-[18px] bg-[#1c1c22] text-white">
+                <div className="flex h-[62px] w-[58px] shrink-0 flex-col items-center justify-center rounded-[16px] bg-[#1c1c22] text-white">
                   <span className="text-[10.5px] font-bold tracking-[0.16em] text-[#b9bbc6]">
                     {featuredBadge.weekday}
                   </span>
-                  <span className="text-[26px] font-bold leading-[1.05] tracking-[-0.03em]">
+                  <span className="text-[24px] font-bold leading-[1.05] tracking-[-0.03em]">
                     {featuredBadge.day}
                   </span>
                   <span className="text-[11px] font-semibold text-[#d9dae2]">
@@ -516,7 +516,7 @@ export function JacOwnerCitas({
               </div>
 
               {featuredCita.servicioSugerido ? (
-                <div className="mt-4 flex items-center gap-3 rounded-[16px] bg-[#f7f8fb] p-3">
+                <div className="mt-2.5 flex items-center gap-3 rounded-[16px] bg-[#f7f8fb] px-3 py-2">
                   {(() => {
                     const svcTheme = getJacServiceTheme(featuredCita.servicioSugerido.categoriaId);
                     return (
@@ -543,15 +543,15 @@ export function JacOwnerCitas({
               ) : null}
 
               {featuredCita.kilometrajeObjetivo != null || featuredCita.tallerNombre ? (
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className="mt-2 flex flex-wrap gap-1.5">
                   {featuredCita.kilometrajeObjetivo != null ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f1f2f6] px-[11px] py-1.5 text-[12.5px] font-semibold text-[#3d3d46]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f1f2f6] px-[9px] py-1.5 text-[12px] font-semibold text-[#3d3d46]">
                       <CarMetaIcon />
                       Servicio a los {formatKmVe(featuredCita.kilometrajeObjetivo)}
                     </span>
                   ) : null}
                   {featuredCita.tallerNombre ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f1f2f6] px-[11px] py-1.5 text-[12.5px] font-semibold text-[#3d3d46]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f1f2f6] px-[9px] py-1.5 text-[12px] font-semibold text-[#3d3d46]">
                       <PinMetaIcon />
                       {featuredCita.tallerNombre}
                     </span>
@@ -560,7 +560,7 @@ export function JacOwnerCitas({
               ) : null}
 
               {featuredCita.categoriasSugeridas.length > 0 ? (
-                <div className="mt-3 flex flex-wrap gap-1.5">
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
                   {featuredCita.categoriasSugeridas.map((chip) => {
                     const chipTheme = getJacServiceTheme(chip.id);
                     return (
@@ -837,6 +837,13 @@ export function JacOwnerCitas({
           ) : null}
         </>
       )}
+
+      {/* Degradado suave detrás de la barra inferior flotante (como en el diseño aprobado) */}
+      <div
+        aria-hidden="true"
+        data-testid="jac-citas-tabbar-fade"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-20 h-[84px] bg-[linear-gradient(to_bottom,rgba(243,244,248,0),rgba(243,244,248,0.92)_45%,#f3f4f8_100%)]"
+      />
     </div>
   );
 }
