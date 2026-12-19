@@ -431,3 +431,58 @@ html[data-brand="jac"] aside button.flex.w-full.items-center:hover {
   background: #f3f4f8;
   color: #c8141c;
 }
+
+/*
+ * Citas JAC en pantallas bajas (p. ej. 375x667): se compacta solo el espacio
+ * vertical para que la barra inferior no tape el servicio sugerido de la
+ * próxima cita. En pantallas altas (390x844, etc.) no cambia nada.
+ */
+@media (max-height: 700px) {
+  html[data-brand="jac"] .jac-citas-header {
+    padding-top: max(4px, env(safe-area-inset-top));
+  }
+  html[data-brand="jac"] .jac-citas-intro {
+    padding-top: 4px;
+  }
+  html[data-brand="jac"] .jac-citas-tabs {
+    margin-top: 6px;
+  }
+  html[data-brand="jac"] .jac-citas-tabs > button {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  html[data-brand="jac"] .jac-citas-cal {
+    margin-top: 6px;
+    padding-top: 6px;
+    padding-bottom: 4px;
+  }
+  html[data-brand="jac"] .jac-citas-cal-head {
+    padding-bottom: 2px;
+  }
+  html[data-brand="jac"] .jac-citas-weekday {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  html[data-brand="jac"] .jac-citas-day {
+    height: 28px;
+  }
+  html[data-brand="jac"] .jac-citas-cal[data-weeks="6"] .jac-citas-day {
+    height: 24px;
+  }
+  html[data-brand="jac"] .jac-citas-cal[data-weeks="6"] .jac-citas-badge {
+    height: 24px;
+    width: 24px;
+  }
+  html[data-brand="jac"] .jac-citas-legend {
+    margin-top: 0;
+  }
+  html[data-brand="jac"] .jac-citas-card {
+    margin-top: 6px;
+    padding-top: 8px;
+  }
+  html[data-brand="jac"] .jac-citas-svc {
+    margin-top: 6px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+}

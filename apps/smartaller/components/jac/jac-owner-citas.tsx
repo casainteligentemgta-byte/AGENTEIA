@@ -306,7 +306,7 @@ export function JacOwnerCitas({
 
   return (
     <div className="min-h-dvh bg-[#f3f4f8] pb-28 text-[#1c1c22]">
-      <header className="flex items-center justify-between px-5 pt-[max(0.5rem,env(safe-area-inset-top))]">
+      <header className="jac-citas-header flex items-center justify-between px-5 pt-[max(0.5rem,env(safe-area-inset-top))]">
         <Image
           src={logoSrc}
           alt={logoAlt}
@@ -323,7 +323,7 @@ export function JacOwnerCitas({
         </div>
       </header>
 
-      <section className="px-5 pt-2">
+      <section className="jac-citas-intro px-5 pt-2">
         <h1 className="jac-title text-[26px] font-bold leading-[1.2] tracking-[-0.035em] text-[#1c1c22]">
           Sus citas
         </h1>
@@ -336,7 +336,7 @@ export function JacOwnerCitas({
       <div
         role="tablist"
         aria-label="Vista de citas"
-        className="mx-5 mt-2.5 flex rounded-[16px] bg-[#e6e7ee] p-1"
+        className="jac-citas-tabs mx-5 mt-2.5 flex rounded-[16px] bg-[#e6e7ee] p-1"
       >
         <button
           type="button"
@@ -381,8 +381,11 @@ export function JacOwnerCitas({
       ) : (
         <>
           {/* Calendario mensual */}
-          <section className="mx-4 mt-2.5 rounded-[22px] bg-white px-[14px] pb-2 pt-2.5 shadow-[0_6px_20px_rgba(20,20,30,0.05)]">
-            <div className="flex items-center justify-between px-1.5 pb-1.5">
+          <section
+            data-weeks={calendarCells.length / 7}
+            className="jac-citas-cal mx-4 mt-2.5 rounded-[22px] bg-white px-[14px] pb-2 pt-2.5 shadow-[0_6px_20px_rgba(20,20,30,0.05)]"
+          >
+            <div className="jac-citas-cal-head flex items-center justify-between px-1.5 pb-1.5">
               <h2 className="jac-title text-[17px] font-bold tracking-[-0.025em] text-[#1c1c22]">
                 {formatMonthTitle(viewYear, viewMonth)}
               </h2>
@@ -410,7 +413,7 @@ export function JacOwnerCitas({
               {WEEKDAY_HEADERS.map((wd) => (
                 <span
                   key={wd}
-                  className="py-1 text-[11px] font-bold tracking-[0.04em] text-[#8a8a95]"
+                  className="jac-citas-weekday py-1 text-[11px] font-bold tracking-[0.04em] text-[#8a8a95]"
                 >
                   {wd}
                 </span>
@@ -425,13 +428,13 @@ export function JacOwnerCitas({
                 let badgeClass = "";
                 if (citaEnDia?.estado === "confirmada") {
                   badgeClass =
-                    "flex h-8 w-8 items-center justify-center rounded-full bg-[#1c1c22] text-white";
+                    "jac-citas-badge flex h-8 w-8 items-center justify-center rounded-full bg-[#1c1c22] text-white";
                 } else if (citaEnDia?.estado === "por_confirmar") {
                   badgeClass =
-                    "flex h-8 w-8 items-center justify-center rounded-full bg-[#e6e7ee] text-[#1c1c22]";
+                    "jac-citas-badge flex h-8 w-8 items-center justify-center rounded-full bg-[#e6e7ee] text-[#1c1c22]";
                 } else if (isToday) {
                   badgeClass =
-                    "flex h-8 w-8 items-center justify-center rounded-full border-[1.5px] border-[#1c1c22] text-[#1c1c22]";
+                    "jac-citas-badge flex h-8 w-8 items-center justify-center rounded-full border-[1.5px] border-[#1c1c22] text-[#1c1c22]";
                 }
 
                 const content = <span className={badgeClass || undefined}>{cell.day}</span>;
@@ -445,7 +448,7 @@ export function JacOwnerCitas({
                         setSelectedCitaId(citaEnDia.id);
                         setShowRescheduleNote(false);
                       }}
-                      className="flex h-8 flex-col items-center justify-center text-[14px] font-semibold text-[#1c1c22]"
+                      className="jac-citas-day flex h-8 flex-col items-center justify-center text-[14px] font-semibold text-[#1c1c22]"
                       aria-label={`Ver cita del ${formatCitaDateLong(cell.dateKey)}`}
                     >
                       {content}
@@ -458,8 +461,8 @@ export function JacOwnerCitas({
                     key={cell.dateKey}
                     className={
                       cell.inCurrentMonth
-                        ? "flex h-8 flex-col items-center justify-center text-[14px] font-semibold text-[#1c1c22]"
-                        : "flex h-8 flex-col items-center justify-center text-[14px] font-semibold text-[#c3c4cd]"
+                        ? "jac-citas-day flex h-8 flex-col items-center justify-center text-[14px] font-semibold text-[#1c1c22]"
+                        : "jac-citas-day flex h-8 flex-col items-center justify-center text-[14px] font-semibold text-[#c3c4cd]"
                     }
                   >
                     {content}
@@ -468,7 +471,7 @@ export function JacOwnerCitas({
               })}
             </div>
 
-            <div className="mt-1.5 flex justify-center gap-4 text-[11.5px] font-semibold text-[#5b5b66]">
+            <div className="jac-citas-legend mt-1.5 flex justify-center gap-4 text-[11.5px] font-semibold text-[#5b5b66]">
               <span className="flex items-center gap-1.5">
                 <b className="inline-block h-2 w-2 rounded-full bg-[#1c1c22]" />
                 Cita confirmada
@@ -482,7 +485,7 @@ export function JacOwnerCitas({
 
           {/* Tarjeta de próxima cita */}
           {featuredCita && featuredBadge ? (
-            <article className="mx-4 mt-2.5 rounded-[22px] bg-white px-[18px] pb-4 pt-3 shadow-[0_6px_20px_rgba(20,20,30,0.05)]">
+            <article className="jac-citas-card mx-4 mt-2.5 rounded-[22px] bg-white px-[18px] pb-4 pt-3 shadow-[0_6px_20px_rgba(20,20,30,0.05)]">
               <div className="flex items-center gap-[14px]">
                 <div className="flex h-[62px] w-[58px] shrink-0 flex-col items-center justify-center rounded-[16px] bg-[#1c1c22] text-white">
                   <span className="text-[10.5px] font-bold tracking-[0.16em] text-[#b9bbc6]">
@@ -516,7 +519,7 @@ export function JacOwnerCitas({
               </div>
 
               {featuredCita.servicioSugerido ? (
-                <div className="mt-2.5 flex items-center gap-3 rounded-[16px] bg-[#f7f8fb] px-3 py-2">
+                <div className="jac-citas-svc mt-2.5 flex items-center gap-3 rounded-[16px] bg-[#f7f8fb] px-3 py-2">
                   {(() => {
                     const svcTheme = getJacServiceTheme(featuredCita.servicioSugerido.categoriaId);
                     return (
