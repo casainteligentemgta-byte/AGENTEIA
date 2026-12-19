@@ -9,6 +9,7 @@ import { CategoriaVehiculoPanel } from "@/components/app/categoria-vehiculo-pane
 import { VisitHistory } from "@/components/app/visit-history";
 import { WheelsGrid } from "@/components/app/wheels-grid";
 import { SmartBikePanel } from "@/components/smartbike/SmartBikePanel";
+import { JacVehicleDetail } from "@/components/jac/jac-vehicle-detail";
 import { getUserVehiculoById } from "@/lib/data/user-vehicles";
 import { getOrEnsureSmartBikeForVehiculo } from "@/lib/data/smartbike";
 import { getResumenTallerVehiculo } from "@/lib/data/vehicle-history";
@@ -65,6 +66,20 @@ export default async function VehiculoDetallePage({ params }: PageProps) {
 
   const ultimoCentro = resumen.ultimoCentro ?? null;
   const salud = buildVehicleHealthSummary(vehiculo.tipo_vehiculo, resumen, kmActual);
+
+  if (getBrand().id === "jac") {
+    return (
+      <JacVehicleDetail
+        vehiculo={vehiculo}
+        resumen={resumen}
+        salud={salud}
+        config={config}
+        kmActual={kmActual}
+        puedeEditarCategorias={puedeEditarCategorias}
+        puedeRegistrarMantenimiento={puedeRegistrarMantenimiento}
+      />
+    );
+  }
 
   return (
     <div className="app-bg-light min-h-screen text-zinc-900">

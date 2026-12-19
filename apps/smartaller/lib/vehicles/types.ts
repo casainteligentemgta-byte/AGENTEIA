@@ -54,6 +54,7 @@ export type VehiculoUsuario = {
   marca: string | null;
   modelo: string | null;
   color: string | null;
+  anio?: number | null;
   placa: string;
   kilometraje_ultimo: number | null;
   horas_motor_ultimo: number | null;
