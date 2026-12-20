@@ -11,6 +11,7 @@ import { JacLogin } from "@/components/jac/jac-login";
 import { JacOwnerHome } from "@/components/jac/jac-owner-home";
 import { JacTabbar } from "@/components/jac/jac-tabbar";
 import { JacWorkshopBoard } from "@/components/jac/jac-workshop-board";
+import { buildJacWorkshopDemoData } from "@/lib/brand/jac-taller-inicio";
 import { getBrand } from "@/lib/brand";
 import type { VehiculoUsuario } from "@/lib/vehicles/types";
 import type { VehicleHealthSummary } from "@/lib/vehicles/vehicle-health";
@@ -160,50 +161,7 @@ function JacPreview() {
             tallerNombre="Concesionario JAC Caracas"
           />
           <main className="min-w-0 flex-1">
-            <JacWorkshopBoard
-              tallerNombre="Concesionario JAC Caracas"
-              bahia={2}
-              citas={3}
-              porConfirmar={1}
-              rows={[
-                {
-                  id: "1",
-                  modelo: "Tepuy Pro",
-                  dueno: "Luis",
-                  placa: "AA90N90",
-                  servicio: "Neumáticos",
-                  hora: "10:00 a. m.",
-                  chip: "bahia",
-                },
-                {
-                  id: "2",
-                  modelo: "Arena Sport",
-                  dueno: "Carla",
-                  placa: "ABC12D",
-                  servicio: "Aceite",
-                  hora: "11:30 a. m.",
-                  chip: "esperando",
-                },
-                {
-                  id: "3",
-                  modelo: "GX7",
-                  dueno: "Pedro",
-                  placa: "JAC456",
-                  servicio: "Frenos",
-                  hora: "2:00 p. m.",
-                  chip: "confirmada",
-                },
-                {
-                  id: "4",
-                  modelo: "Nevado Pro",
-                  dueno: "Ana",
-                  placa: "XYZ99",
-                  servicio: "Alineación",
-                  hora: "4:00 p. m.",
-                  chip: "porConfirmar",
-                },
-              ]}
-            />
+            <JacWorkshopBoard data={buildJacWorkshopDemoData()} previewMode />
           </main>
         </div>
       </section>

@@ -20,6 +20,7 @@ import {
 import { SignOutButton } from "@/components/dashboard/sign-out-button";
 import { BrandLogo } from "@/components/app/brand-logo";
 import { getBrand } from "@/lib/brand";
+import { formatJacTallerNombre } from "@/lib/brand/jac-taller-inicio";
 
 function sidebarLinks() {
   const brand = getBrand();
@@ -70,7 +71,7 @@ function NavLinks({
             onClick={onNavigate}
             className={
               jac
-                ? `flex items-center gap-2 rounded-xl p-2.5 text-sm font-medium transition ${
+                ? `flex items-center gap-2.5 rounded-xl px-2.5 py-[7px] text-sm font-semibold transition ${
                     active
                       ? "bg-[#f3f4f8] text-[#1c1c22]"
                       : "text-[#5b5b66] hover:bg-[#f3f4f8]"
@@ -82,9 +83,21 @@ function NavLinks({
                   }`
             }
           >
-            <Icon
-              className={`h-4 w-4 shrink-0 ${isPuertoLibre && !active ? "text-blue-400" : ""}`}
-            />
+            {jac ? (
+              <span
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+                  active
+                    ? "bg-[#1c1c22] text-white"
+                    : "bg-[#f3f4f8] text-[#5b5b66]"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+              </span>
+            ) : (
+              <Icon
+                className={`h-4 w-4 shrink-0 ${isPuertoLibre && !active ? "text-blue-400" : ""}`}
+              />
+            )}
             <span>{label}</span>
           </Link>
         );
@@ -170,6 +183,9 @@ function SidebarPanel({
 export function Sidebar({ userEmail, tallerNombre, defaultOpen = false }: SidebarProps) {
   const pathname = usePathname();
   const jac = getBrand().id === "jac";
+  const displayTallerNombre = jac
+    ? formatJacTallerNombre(tallerNombre ?? getBrand().copy.fallbackTallerNombre)
+    : tallerNombre;
   const [open, setOpen] = useState(defaultOpen);
 
   const close = () => setOpen(false);
@@ -187,7 +203,7 @@ export function Sidebar({ userEmail, tallerNombre, defaultOpen = false }: Sideba
         <div className="flex min-w-0 items-center gap-2">
           <BrandLogo size="sm" theme={jac ? "light" : "dark"} markOnly showDot={false} />
           <span className={`truncate text-sm font-semibold ${jac ? "text-[#1c1c22]" : ""}`}>
-            {tallerNombre ?? getBrand().copy.fallbackTallerNombre}
+            {displayTallerNombre ?? getBrand().copy.fallbackTallerNombre}
           </span>
         </div>
         <button
@@ -237,7 +253,7 @@ export function Sidebar({ userEmail, tallerNombre, defaultOpen = false }: Sideba
       >
         <SidebarPanel
           pathname={pathname}
-          tallerNombre={tallerNombre}
+          tallerNombre={displayTallerNombre}
           userEmail={userEmail}
           onClose={close}
           jac={jac}
