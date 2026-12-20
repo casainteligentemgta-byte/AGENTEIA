@@ -14,10 +14,8 @@ import {
 } from "@/lib/data/dashboard";
 import { formatCurrency, formatDate, formatKm } from "@/lib/utils";
 import { getBrand } from "@/lib/brand";
-import {
-  buildJacWorkshopRows,
-  JacWorkshopBoard,
-} from "@/components/jac/jac-workshop-board";
+import { JacWorkshopBoard } from "@/components/jac/jac-workshop-board";
+import { buildJacWorkshopHomeData } from "@/lib/brand/jac-taller-inicio";
 import { getUser } from "@/lib/supabase/server";
 import { ensureTallerForUser } from "@/lib/taller";
 
@@ -38,7 +36,11 @@ export default async function DashboardPage() {
   const proximosRecordatorios = recordatorios.filter((r) => r.estado === "pendiente").slice(0, 5);
 
   if (getBrand().id === "jac") {
-    const [vehiculos, user] = await Promise.all([getVehiculos(), getUser()]);
+    const [vehiculos, mantenimientosJac, user] = await Promise.all([
+      getVehiculos(),
+      getMantenimientos(50),
+      getUser(),
+    ]);
     let tallerNombre = getBrand().copy.fallbackTallerNombre;
     if (user) {
       try {
@@ -48,24 +50,13 @@ export default async function DashboardPage() {
         /* sin taller */
       }
     }
-    const pendientes = recordatorios.filter((r) => r.estado === "pendiente");
-    const hoy = new Date();
-    hoy.setHours(0, 0, 0, 0);
-    const porConfirmar = pendientes.filter((r) => {
-      const d = new Date(r.fecha_programada);
-      d.setHours(0, 0, 0, 0);
-      return d.getTime() > hoy.getTime() + 7 * 86400000;
-    }).length;
-    const citasPorLlegar = Math.max(0, pendientes.length - porConfirmar);
-    return (
-      <JacWorkshopBoard
-        tallerNombre={tallerNombre}
-        bahia={stats.vehiculosEnMantenimiento}
-        citas={citasPorLlegar}
-        porConfirmar={porConfirmar}
-        rows={buildJacWorkshopRows(vehiculos, mantenimientos, recordatorios)}
-      />
-    );
+    const homeData = buildJacWorkshopHomeData({
+      tallerNombre,
+      vehiculos,
+      mantenimientos: mantenimientosJac,
+      recordatorios,
+    });
+    return <JacWorkshopBoard data={homeData} />;
   }
 
   return (

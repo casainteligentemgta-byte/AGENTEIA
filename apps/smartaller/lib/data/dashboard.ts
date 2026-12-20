@@ -36,6 +36,7 @@ export type Recordatorio = {
   kilometraje_objetivo: number | null;
   estado: string;
   vehiculo_id: string;
+  confirmado_at?: string | null;
   vehiculos: { placa: string; nombre_cliente: string | null } | null;
 };
 
@@ -295,12 +296,34 @@ export async function getTopVehiculos(limit = 5): Promise<TopRankingItem[]> {
 export async function getRecordatorios(): Promise<Recordatorio[]> {
   try {
     const supabase = getSupabase();
-    const { data } = await supabase
+    const withConfirm = await supabase
+      .from("recordatorios")
+      .select(
+        "id, fecha_programada, kilometraje_objetivo, estado, vehiculo_id, confirmado_at, vehiculos(placa, nombre_cliente)"
+      )
+      .order("fecha_programada", { ascending: true });
+
+    if (!withConfirm.error) {
+      return (withConfirm.data ?? []).map((row) => {
+        const vehiculo = Array.isArray(row.vehiculos) ? row.vehiculos[0] : row.vehiculos;
+        return {
+          id: row.id,
+          fecha_programada: row.fecha_programada,
+          kilometraje_objetivo: row.kilometraje_objetivo,
+          estado: row.estado,
+          vehiculo_id: row.vehiculo_id,
+          confirmado_at: row.confirmado_at ?? null,
+          vehiculos: vehiculo ?? null,
+        };
+      });
+    }
+
+    const fallback = await supabase
       .from("recordatorios")
       .select("id, fecha_programada, kilometraje_objetivo, estado, vehiculo_id, vehiculos(placa, nombre_cliente)")
       .order("fecha_programada", { ascending: true });
 
-    return (data ?? []).map((row) => {
+    return (fallback.data ?? []).map((row) => {
       const vehiculo = Array.isArray(row.vehiculos) ? row.vehiculos[0] : row.vehiculos;
       return {
         id: row.id,
@@ -308,6 +331,7 @@ export async function getRecordatorios(): Promise<Recordatorio[]> {
         kilometraje_objetivo: row.kilometraje_objetivo,
         estado: row.estado,
         vehiculo_id: row.vehiculo_id,
+        confirmado_at: null,
         vehiculos: vehiculo ?? null,
       };
     });
