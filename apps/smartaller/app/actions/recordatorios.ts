@@ -105,10 +105,14 @@ export async function confirmarRecordatorioAction(input: {
         ok: false,
         schemaMissing: true,
         error:
-          "No se pudo guardar la confirmación porque la base de datos aún no tiene la columna confirmado_at. Aplique la migración pendiente.",
+          "Por ahora no es posible guardar la confirmación de esta cita. Inténtelo más tarde; si el inconveniente continúa, comuníquese con el administrador.",
       };
     }
-    return { ok: false, error: error.message };
+    return {
+      ok: false,
+      error:
+        "No se pudo guardar la confirmación de la cita. Inténtelo nuevamente en unos momentos.",
+    };
   }
 
   revalidatePath("/dashboard/recordatorios");

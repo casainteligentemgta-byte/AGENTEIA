@@ -302,7 +302,7 @@ export function JacWorkshopBoard({
         </div>
 
         <div className="flex shrink-0 items-center gap-3">
-          <label className="relative flex h-[42px] w-[272px] items-center gap-2 rounded-[14px] bg-white px-3.5 text-[#8a8a94] shadow-[0_4px_14px_rgba(20,20,30,0.06)] focus-within:ring-2 focus-within:ring-[#1c1c22]/15 xl:w-[280px]">
+          <label className="relative flex h-[42px] w-[300px] items-center gap-2 rounded-[14px] bg-white px-3.5 text-[#8a8a94] shadow-[0_4px_14px_rgba(20,20,30,0.06)] focus-within:ring-2 focus-within:ring-[#1c1c22]/15 xl:w-[310px]">
             <Search className="h-[17px] w-[17px] shrink-0" />
             <input
               type="search"
@@ -310,7 +310,7 @@ export function JacWorkshopBoard({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Buscar por placa, cliente o modelo"
               aria-label="Buscar por placa, cliente o modelo"
-              className="w-full bg-transparent text-[13px] text-[#1c1c22] placeholder:text-[#8a8a94] focus:outline-none"
+              className="min-w-0 w-full bg-transparent text-[13px] text-[#1c1c22] placeholder:text-[#8a8a94] focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
             />
             {query && (
               <button
@@ -412,7 +412,7 @@ export function JacWorkshopBoard({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar por placa, cliente o modelo"
             aria-label="Buscar por placa, cliente o modelo"
-            className="w-full bg-transparent text-[13.5px] text-[#1c1c22] placeholder:text-[#8a8a94] focus:outline-none"
+            className="min-w-0 w-full bg-transparent text-[13.5px] text-[#1c1c22] placeholder:text-[#8a8a94] focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
           />
           {query && (
             <button
