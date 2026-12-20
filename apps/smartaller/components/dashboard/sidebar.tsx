@@ -36,7 +36,10 @@ function sidebarLinks() {
     { href: "/dashboard/configuracion", label: "Configuración", icon: Settings },
   ];
   if (brand.id === "jac") {
-    return links.filter((link) => link.href !== "/smartimport");
+    // En la versión JAC el taller no usa SmartBike ni SmartImport.
+    return links.filter(
+      (link) => link.href !== "/smartimport" && link.href !== "/dashboard/smartbike"
+    );
   }
   return links;
 }

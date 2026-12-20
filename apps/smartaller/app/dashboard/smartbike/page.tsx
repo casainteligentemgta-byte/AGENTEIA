@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, Bike } from "lucide-react";
 import { ProtocoloTaller } from "@/components/smartbike/ProtocoloTaller";
 import { getBikeWithComponents } from "@/lib/data/smartbike";
@@ -7,6 +7,7 @@ import { getVehiculos } from "@/lib/data/dashboard";
 import { ensureTallerBikeReady } from "@/lib/smartbike/ensure-taller-bike";
 import { componentsNeedingAlert } from "@/lib/smartbike/strava";
 import { COMPONENT_TYPE_LABELS } from "@/lib/smartbike/types";
+import { getBrandId } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,11 @@ type PageProps = {
 };
 
 export default async function SmartBikeDashboardPage({ searchParams }: PageProps) {
+  // SmartBike no forma parte de la versión JAC: el acceso directo vuelve al inicio del taller.
+  if (getBrandId() === "jac") {
+    redirect("/dashboard");
+  }
+
   const { bikeId, vehiculoId, componentId } = searchParams;
   const identifier = bikeId ?? vehiculoId;
 

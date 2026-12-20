@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppHeader } from "@/components/app/app-header";
 import { getUserVehiculos } from "@/lib/data/user-vehicles";
+import { getBrandId } from "@/lib/brand";
 import { getConfigTipoVehiculo } from "@/lib/vehicles/templates";
 import { getEtiquetaVehiculo } from "@/lib/vehicles/format";
 import { Bike, ChevronRight } from "lucide-react";
@@ -9,6 +10,11 @@ import { Bike, ChevronRight } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 export default async function BicicletasListPage() {
+  // La lista «Mis bicicletas» muestra SmartBike; en la versión JAC se vuelve al inicio del propietario.
+  if (getBrandId() === "jac") {
+    redirect("/app");
+  }
+
   const vehiculos = await getUserVehiculos();
   const bicicletas = vehiculos.filter((v) => v.tipo_vehiculo === "bicicleta");
 
