@@ -453,3 +453,76 @@ export async function actualizarCategoriaVehiculoPorVehiculo(
 
   return actualizarCategoriaVehiculo(resuelto.mantenimientoId, categoria, data);
 }
+
+const mantenimientoEtapaSchema = z.object({
+  mantenimientoId: z.string().uuid("ID de mantenimiento inválido"),
+  etapa: z.enum(["recibido", "en_servicio", "listo_entrega", "entregado"]),
+});
+
+export async function updateMantenimientoEtapaAction(input: {
+  mantenimientoId: string;
+  etapa: "recibido" | "en_servicio" | "listo_entrega" | "entregado";
+}): Promise<{
+  ok: boolean;
+  etapa?: "recibido" | "en_servicio" | "listo_entrega" | "entregado";
+  error?: string;
+  schemaMissing?: boolean;
+}> {
+  const user = await getUser();
+  if (!user) return { ok: false, error: "Debe iniciar sesión para actualizar la etapa." };
+
+  const parsed = mantenimientoEtapaSchema.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.errors[0]?.message ?? "Datos inválidos" };
+  }
+
+  const taller = await getMyTaller();
+  if (!taller) return { ok: false, error: "No se encontró su taller." };
+
+  const admin = createAdminClient();
+  const { data: mantenimiento } = await admin
+    .from("mantenimientos")
+    .select("id, taller_id, vehiculo_id")
+    .eq("id", parsed.data.mantenimientoId)
+    .maybeSingle();
+
+  if (!mantenimiento) {
+    return { ok: false, error: "Servicio no encontrado." };
+  }
+
+  if (mantenimiento.taller_id !== taller.id) {
+    return { ok: false, error: "No tiene autorización para actualizar este servicio." };
+  }
+
+  const { error } = await admin
+    .from("mantenimientos")
+    .update({ etapa: parsed.data.etapa })
+    .eq("id", parsed.data.mantenimientoId);
+
+  if (error) {
+    const missingColumn =
+      error.code === "42703" ||
+      error.code === "PGRST204" ||
+      /etapa/i.test(error.message ?? "");
+    if (missingColumn) {
+      return {
+        ok: false,
+        schemaMissing: true,
+        error:
+          "Por ahora no es posible guardar el cambio de etapa hasta que se aplique la actualización de la base de datos. Inténtelo más tarde o comuníquese con el administrador.",
+      };
+    }
+    return {
+      ok: false,
+      error: "No se pudo guardar la etapa del servicio. Inténtelo nuevamente en unos momentos.",
+    };
+  }
+
+  revalidatePath("/dashboard/mantenimientos");
+  revalidatePath("/dashboard");
+  if (mantenimiento.vehiculo_id) {
+    revalidatePath(`/dashboard/vehiculos/${mantenimiento.vehiculo_id}`);
+  }
+
+  return { ok: true, etapa: parsed.data.etapa };
+}
