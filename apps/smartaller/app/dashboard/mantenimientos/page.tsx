@@ -1,7 +1,14 @@
 import { Badge } from "@/components/ui/badge";
 import { RevisionForm } from "@/components/dashboard/revision-form";
-import { getMantenimientos, getVehiculos } from "@/lib/data/dashboard";
-import { getRepuestosTaller } from "@/lib/data/repuestos";
+import { JacWorkshopMantenimientos } from "@/components/jac/jac-workshop-mantenimientos";
+import { getBrand } from "@/lib/brand";
+import { buildJacMantenimientosData } from "@/lib/brand/jac-taller-mantenimientos";
+import {
+  getMantenimientos,
+  getMantenimientosDetallados,
+  getVehiculos,
+} from "@/lib/data/dashboard";
+import { getRepuestosPorMantenimientoIds, getRepuestosTaller } from "@/lib/data/repuestos";
 import { getMyTaller } from "@/lib/taller";
 import type { TipoIndustria } from "@/lib/platform/types";
 import { formatCurrency, formatDate, formatKm } from "@/lib/utils";
@@ -9,6 +16,42 @@ import { formatCurrency, formatDate, formatKm } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 
 export default async function MantenimientosPage() {
+  if (getBrand().id === "jac") {
+    const [mantenimientos, vehiculos, taller, catalogoRepuestos] = await Promise.all([
+      getMantenimientosDetallados(100),
+      getVehiculos(),
+      getMyTaller(),
+      getRepuestosTaller(),
+    ]);
+
+    const repuestosPorMantenimiento = await getRepuestosPorMantenimientoIds(
+      mantenimientos.map((m) => m.id)
+    );
+
+    const tipoIndustria: TipoIndustria = taller?.tipo_industria ?? "concesionario";
+    const vehiculoOptions = vehiculos.map((v) => ({
+      id: v.id,
+      placa: v.placa,
+      nombre_cliente: v.nombre_cliente,
+    }));
+
+    const data = buildJacMantenimientosData({
+      tallerNombre: taller?.nombre ?? getBrand().copy.fallbackTallerNombre,
+      mantenimientos,
+      vehiculos,
+      repuestosPorMantenimiento,
+    });
+
+    return (
+      <JacWorkshopMantenimientos
+        data={data}
+        tipoIndustria={tipoIndustria}
+        vehiculos={vehiculoOptions}
+        catalogoRepuestos={catalogoRepuestos}
+      />
+    );
+  }
+
   const [mantenimientos, vehiculos, taller, catalogoRepuestos] = await Promise.all([
     getMantenimientos(50),
     getVehiculos(),

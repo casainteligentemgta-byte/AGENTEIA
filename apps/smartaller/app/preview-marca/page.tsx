@@ -12,6 +12,8 @@ import { JacOwnerHome } from "@/components/jac/jac-owner-home";
 import { JacTabbar } from "@/components/jac/jac-tabbar";
 import { JacWorkshopBoard } from "@/components/jac/jac-workshop-board";
 import { buildJacWorkshopDemoData } from "@/lib/brand/jac-taller-inicio";
+import { JacWorkshopMantenimientos } from "@/components/jac/jac-workshop-mantenimientos";
+import { buildJacMantenimientosDemoData } from "@/lib/brand/jac-taller-mantenimientos";
 import { getBrand } from "@/lib/brand";
 import type { VehiculoUsuario } from "@/lib/vehicles/types";
 import type { VehicleHealthSummary } from "@/lib/vehicles/vehicle-health";
@@ -162,6 +164,27 @@ function JacPreview() {
           />
           <main className="min-w-0 flex-1">
             <JacWorkshopBoard data={buildJacWorkshopDemoData()} previewMode />
+          </main>
+        </div>
+      </section>
+
+      <section id="mantenimientos" className="min-h-screen bg-[#f3f4f8]">
+        <div className="mx-auto flex min-h-screen max-w-[1600px] flex-col md:flex-row">
+          <Sidebar
+            userEmail="taller@jac.ve"
+            tallerNombre="Concesionario JAC Caracas"
+          />
+          <main className="min-w-0 flex-1">
+            <JacWorkshopMantenimientos
+              data={buildJacMantenimientosDemoData()}
+              tipoIndustria="concesionario"
+              vehiculos={[
+                { id: "demo-v-1", placa: "AB11N04", nombre_cliente: "Pedro Rivas" },
+                { id: "demo-v-2", placa: "AB12S05", nombre_cliente: "Ana Contreras" },
+              ]}
+              catalogoRepuestos={[]}
+              previewMode
+            />
           </main>
         </div>
       </section>

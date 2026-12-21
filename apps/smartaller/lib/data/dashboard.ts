@@ -15,6 +15,15 @@ export type Mantenimiento = {
   nombre_cliente: string | null;
 };
 
+export type MantenimientoEtapa = "recibido" | "en_servicio" | "listo_entrega" | "entregado";
+
+export type MantenimientoDetallado = Mantenimiento & {
+  vehiculo_id: string | null;
+  telefono_cliente?: string | null;
+  detalle_revision?: Record<string, unknown> | null;
+  etapa?: MantenimientoEtapa | null;
+};
+
 export type Vehiculo = {
   id: string;
   placa: string;
@@ -149,6 +158,41 @@ export async function getMantenimientos(limit = 20): Promise<Mantenimiento[]> {
       .order("created_at", { ascending: false })
       .limit(limit);
     return (data ?? []) as Mantenimiento[];
+  } catch {
+    return [];
+  }
+}
+
+export async function getMantenimientosDetallados(limit = 100): Promise<MantenimientoDetallado[]> {
+  try {
+    const supabase = getSupabase();
+    const withEtapa = await supabase
+      .from("mantenimientos")
+      .select(
+        "id, created_at, placa, kilometraje, descripcion, costo, nombre_cliente, vehiculo_id, detalle_revision, etapa"
+      )
+      .order("created_at", { ascending: false })
+      .limit(limit);
+
+    if (!withEtapa.error) {
+      return (withEtapa.data ?? []).map((row) => ({
+        ...(row as MantenimientoDetallado),
+        etapa: (row.etapa as MantenimientoEtapa | null) ?? null,
+      }));
+    }
+
+    const fallback = await supabase
+      .from("mantenimientos")
+      .select(
+        "id, created_at, placa, kilometraje, descripcion, costo, nombre_cliente, vehiculo_id, detalle_revision"
+      )
+      .order("created_at", { ascending: false })
+      .limit(limit);
+
+    return (fallback.data ?? []).map((row) => ({
+      ...(row as MantenimientoDetallado),
+      etapa: null,
+    }));
   } catch {
     return [];
   }
