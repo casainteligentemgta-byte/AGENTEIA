@@ -421,7 +421,7 @@ export function JacWorkshopMantenimientos({
               <DuotoneCar className="h-5 w-5" />
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] font-medium leading-tight text-[#646673] xl:text-[12px]">Vehículos atendidos</p>
+              <p className="whitespace-nowrap text-[11px] font-medium leading-tight text-[#646673] xl:text-[12px]">Vehículos atendidos</p>
               <p className="text-[20px] font-extrabold leading-tight tracking-[-0.02em] text-[#111114] xl:text-[22px]">
                 {data.kpis.vehiculosAtendidosMes}
               </p>
@@ -485,13 +485,13 @@ export function JacWorkshopMantenimientos({
             </div>
 
             {/* Search bar */}
-            <div className="relative min-w-[150px] flex-1">
+            <div className="relative order-last w-full min-w-[150px] xl:order-none xl:w-auto xl:flex-1">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8a8b96]" />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Busque por placa, cliente, modelo o servicio"
+                placeholder="Busque por placa, cliente o servicio"
                 aria-label="Buscar mantenimientos"
                 className="h-10 w-full rounded-xl border border-[#e3e5ec] bg-white pl-10 pr-8 text-[13px] text-[#111114] placeholder:text-[#8a8b96] focus:border-[#141418] focus:outline-none"
               />
@@ -609,7 +609,7 @@ export function JacWorkshopMantenimientos({
 
         {/* VIEW 1: FICHA Y LISTA */}
         {viewMode === "ficha" && (
-          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(265px,35%)_minmax(0,1fr)] xl:grid-cols-[minmax(310px,36%)_minmax(0,1fr)]">
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(300px,44%)_minmax(0,1fr)] xl:grid-cols-[minmax(340px,40%)_minmax(0,1fr)]">
             {/* Left column: Service Orders List */}
             <section
               aria-label="Órdenes de servicio"
@@ -656,7 +656,7 @@ export function JacWorkshopMantenimientos({
                                 <CategoryCircle categoria={item.categoria} size="sm" />
                                 <div className="min-w-0 flex-1">
                                   <div className="flex items-start justify-between gap-2">
-                                    <p className="truncate text-[13.5px] font-bold text-[#111114]">
+                                    <p className="line-clamp-2 break-words text-[13.5px] font-bold leading-snug text-[#111114]">
                                       {item.servicio}
                                     </p>
                                     <div className="shrink-0 text-right leading-tight">

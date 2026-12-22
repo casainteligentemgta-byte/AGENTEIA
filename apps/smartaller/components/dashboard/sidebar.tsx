@@ -48,24 +48,32 @@ type SidebarProps = {
   userEmail?: string | null;
   tallerNombre?: string | null;
   defaultOpen?: boolean;
+  /**
+   * Ruta que debe marcarse como activa en el menú. Solo la usa la vista previa
+   * de marca (/preview-marca), donde varias pantallas comparten la misma ruta.
+   */
+  activePath?: string;
 };
 
 function NavLinks({
   pathname,
   onNavigate,
   jac,
+  activePath,
 }: {
   pathname: string;
   onNavigate?: () => void;
   jac?: boolean;
+  activePath?: string;
 }) {
+  const currentPath = jac && activePath ? activePath : pathname;
   return (
     <>
       {sidebarLinks().map(({ href, label, icon: Icon }) => {
         const active =
-          pathname === href ||
-          (pathname.startsWith("/preview-marca") && href === "/dashboard") ||
-          (href !== "/dashboard" && pathname.startsWith(href));
+          currentPath === href ||
+          (currentPath.startsWith("/preview-marca") && href === "/dashboard") ||
+          (href !== "/dashboard" && currentPath.startsWith(href));
         const isPuertoLibre = href === "/smartimport";
         return (
           <Link
@@ -115,12 +123,14 @@ function SidebarPanel({
   userEmail,
   onClose,
   jac,
+  activePath,
 }: {
   pathname: string;
   tallerNombre?: string | null;
   userEmail?: string | null;
   onClose: () => void;
   jac: boolean;
+  activePath?: string;
 }) {
   return (
     <>
@@ -157,7 +167,7 @@ function SidebarPanel({
         </button>
       </div>
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
-        <NavLinks pathname={pathname} onNavigate={onClose} jac={jac} />
+        <NavLinks pathname={pathname} onNavigate={onClose} jac={jac} activePath={activePath} />
       </nav>
       <div className={jac ? "border-t border-[#eceef3] p-3" : "border-t border-zinc-800 p-3"}>
         {userEmail && (
@@ -183,7 +193,12 @@ function SidebarPanel({
   );
 }
 
-export function Sidebar({ userEmail, tallerNombre, defaultOpen = false }: SidebarProps) {
+export function Sidebar({
+  userEmail,
+  tallerNombre,
+  defaultOpen = false,
+  activePath,
+}: SidebarProps) {
   const pathname = usePathname();
   const jac = getBrand().id === "jac";
   const displayTallerNombre = jac
@@ -260,6 +275,7 @@ export function Sidebar({ userEmail, tallerNombre, defaultOpen = false }: Sideba
           userEmail={userEmail}
           onClose={close}
           jac={jac}
+          activePath={activePath}
         />
       </aside>
     </>
