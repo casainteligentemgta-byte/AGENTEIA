@@ -4,10 +4,46 @@ import { getVehiculos } from "@/lib/data/dashboard";
 import { formatDate, formatOdometroDashboard } from "@/lib/utils";
 import { getEtiquetaTipo } from "@/lib/vehicles/format";
 import type { TipoVehiculo } from "@/lib/vehicles/types";
+import { getBrand } from "@/lib/brand";
+import { JacWorkshopVehiculos } from "@/components/jac/jac-workshop-vehiculos";
+import { buildJacVehiculosData } from "@/lib/brand/jac-taller-vehiculos";
+import { getJacVehiculosTallerSource } from "@/lib/data/jac-vehiculos-taller";
+import { getRepuestosTaller } from "@/lib/data/repuestos";
+import { getMyTaller } from "@/lib/taller";
+import type { TipoIndustria } from "@/lib/platform/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function VehiculosPage() {
+  if (getBrand().id === "jac") {
+    const [source, taller, catalogoRepuestos] = await Promise.all([
+      getJacVehiculosTallerSource(),
+      getMyTaller(),
+      getRepuestosTaller(),
+    ]);
+    const tipoIndustria: TipoIndustria = taller?.tipo_industria ?? "concesionario";
+    const data = buildJacVehiculosData({
+      tallerNombre: taller?.nombre ?? getBrand().copy.fallbackTallerNombre,
+      vehiculos: source.vehiculos,
+      servicios: source.servicios,
+      recordatorios: source.recordatorios,
+      repuestos: source.repuestos,
+      cargaFallida: source.cargaFallida,
+    });
+    return (
+      <JacWorkshopVehiculos
+        data={data}
+        tipoIndustria={tipoIndustria}
+        vehiculos={source.vehiculos.map((v) => ({
+          id: v.id,
+          placa: v.placa ?? "",
+          nombre_cliente: v.nombre_cliente,
+        }))}
+        catalogoRepuestos={catalogoRepuestos}
+      />
+    );
+  }
+
   const vehiculos = await getVehiculos();
 
   return (
