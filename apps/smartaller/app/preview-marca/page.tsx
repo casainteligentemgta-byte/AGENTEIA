@@ -171,6 +171,7 @@ function JacPreview() {
       <section id="mantenimientos" className="min-h-screen bg-[#f3f4f8]">
         <div className="mx-auto flex min-h-screen max-w-[1600px] flex-col md:flex-row">
           <Sidebar
+            activePath="/dashboard/mantenimientos"
             userEmail="taller@jac.ve"
             tallerNombre="Concesionario JAC Caracas"
           />
