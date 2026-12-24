@@ -170,7 +170,8 @@ function SidebarPanel({
         <NavLinks pathname={pathname} onNavigate={onClose} jac={jac} activePath={activePath} />
       </nav>
       <div className={jac ? "border-t border-[#eceef3] p-3" : "border-t border-zinc-800 p-3"}>
-        {userEmail && (
+        {/* En la versión JAC no se muestra el correo en el pie del menú (decisión aprobada). */}
+        {userEmail && !jac && (
           <p className="mb-2 truncate px-3 text-xs text-[#6a6a74]" title={userEmail}>
             {userEmail}
           </p>

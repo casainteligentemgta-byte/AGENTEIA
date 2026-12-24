@@ -2,6 +2,9 @@ import { getUser } from "@/lib/supabase/server";
 import { ensureTallerForUser } from "@/lib/taller";
 import { getAppBaseUrl } from "@/lib/format";
 import { ConfigForm } from "@/components/dashboard/config-form";
+import { getBrand } from "@/lib/brand";
+import { JacWorkshopConfiguracion } from "@/components/jac/jac-workshop-configuracion";
+import { buildJacConfiguracionData } from "@/lib/brand/jac-taller-configuracion";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +22,19 @@ export default async function ConfiguracionPage() {
   const { taller, error } = await ensureTallerForUser(user.id);
 
   if (!taller) {
+    if (getBrand().id === "jac") {
+      return (
+        <div className="min-h-screen bg-[#f3f4f8] p-4 text-[#1c1c22] sm:p-8">
+          <h1 className="text-[26px] font-extrabold tracking-[-0.03em] sm:text-[30px]">Configuración</h1>
+          <div className="mt-6 max-w-2xl rounded-[20px] bg-white p-6 shadow-[0_6px_20px_rgba(20,20,30,0.05)]">
+            <h2 className="font-bold text-[#c8141c]">No se pudo cargar la configuración de su taller</h2>
+            <p className="mt-2 text-sm text-[#5b5b66]">
+              Intente recargar la página en unos minutos. Si el problema continúa, comuníquese con el administrador.
+            </p>
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="p-4 sm:p-8">
         <div className="mb-8">
@@ -64,6 +80,17 @@ export default async function ConfiguracionPage() {
         </div>
       </div>
     );
+  }
+
+  if (getBrand().id === "jac") {
+    const data = buildJacConfiguracionData({
+      nombre: taller.nombre,
+      tipoIndustria: taller.tipo_industria ?? null,
+      telegramChatId: taller.telegram_chat_id,
+      codigoVinculo: taller.codigo_vinculo,
+      panelUrl: getAppBaseUrl() + "/presidencia/" + taller.id,
+    });
+    return <JacWorkshopConfiguracion data={data} />;
   }
 
   return (
