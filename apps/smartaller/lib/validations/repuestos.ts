@@ -1,6 +1,12 @@
 import { z } from "zod";
 
+const categoriaRepuesto = z
+  .enum(["aceite", "filtros", "frenos", "bateria", "fluidos", "neumaticos", "electrico", "general"])
+  .optional()
+  .or(z.literal(""));
+
 export const createRepuestoSchema = z.object({
+  categoria: categoriaRepuesto,
   nombre: z.string().trim().min(1, "Nombre obligatorio").max(120),
   sku: z.string().trim().max(40).optional().or(z.literal("")),
   unidad: z.string().trim().max(20).optional().or(z.literal("")),
@@ -13,6 +19,11 @@ export type CreateRepuestoInput = z.infer<typeof createRepuestoSchema>;
 
 export const updateRepuestoSchema = createRepuestoSchema.extend({
   id: z.string().uuid("ID de repuesto inválido"),
+});
+
+export const entradaStockRepuestoSchema = z.object({
+  id: z.string().uuid("ID de repuesto inválido"),
+  cantidad: z.coerce.number().positive("La cantidad debe ser mayor a 0").max(100000),
 });
 
 export type UpdateRepuestoInput = z.infer<typeof updateRepuestoSchema>;
