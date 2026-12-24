@@ -2,6 +2,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { formatDate, formatKilometraje, getClientePortalUrl } from "@/lib/format";
 import { enviarEmailRecordatorio } from "@/lib/notifications";
 import { buildRecordatorioWhatsApp, enviarWhatsApp } from "@/lib/whatsapp";
+import { getBrand } from "@/lib/brand";
+import { buildRecordatorioAutomaticoFormal } from "@/lib/brand/jac-taller-recordatorios";
+import { formatJacModeloDisplay } from "@/lib/brand/jac-taller-inicio";
 
 type RecordatorioConVehiculo = {
   id: string;
@@ -12,6 +15,9 @@ type RecordatorioConVehiculo = {
     nombre_cliente: string | null;
     telefono_cliente: string | null;
     user_id: string | null;
+    modelo?: string | null;
+    nick?: string | null;
+    taller_id?: string | null;
   } | null;
 };
 
@@ -22,6 +28,23 @@ export type ProcesarRecordatoriosResult = {
   sinContacto: number;
   errores: number;
 };
+
+const nombresTaller = new Map<string, string | null>();
+
+/** Nombre del taller del vehículo (solo versión JAC), en caché por ejecución. */
+async function nombreTaller(tallerId: string | null | undefined): Promise<string | null> {
+  if (!tallerId) return null;
+  if (nombresTaller.has(tallerId)) return nombresTaller.get(tallerId) ?? null;
+  try {
+    const supabase = createAdminClient();
+    const { data } = await supabase.from("talleres").select("nombre").eq("id", tallerId).maybeSingle();
+    const nombre = (data?.nombre as string | undefined) ?? null;
+    nombresTaller.set(tallerId, nombre);
+    return nombre;
+  } catch {
+    return null;
+  }
+}
 
 async function obtenerEmailUsuario(userId: string): Promise<string | null> {
   const supabase = createAdminClient();
@@ -34,13 +57,28 @@ export async function procesarRecordatoriosVencidos(): Promise<ProcesarRecordato
   const supabase = createAdminClient();
   const hoy = new Date().toISOString().slice(0, 10);
 
-  const { data: rows, error } = await supabase
+  const esJac = getBrand().id === "jac";
+
+  let { data: rows, error } = await supabase
     .from("recordatorios")
     .select(
-      "id, fecha_programada, kilometraje_objetivo, vehiculos(placa, nombre_cliente, telefono_cliente, user_id)"
+      esJac
+        ? "id, fecha_programada, kilometraje_objetivo, vehiculos(placa, nombre_cliente, telefono_cliente, user_id, modelo, nick, taller_id)"
+        : "id, fecha_programada, kilometraje_objetivo, vehiculos(placa, nombre_cliente, telefono_cliente, user_id)"
     )
     .eq("estado", "pendiente")
     .lte("fecha_programada", hoy);
+
+  if (error && esJac) {
+    // Alguna columna opcional todavía no existe: se usa la selección básica.
+    ({ data: rows, error } = await supabase
+      .from("recordatorios")
+      .select(
+        "id, fecha_programada, kilometraje_objetivo, vehiculos(placa, nombre_cliente, telefono_cliente, user_id)"
+      )
+      .eq("estado", "pendiente")
+      .lte("fecha_programada", hoy));
+  }
 
   if (error) {
     throw new Error(error.message);
@@ -71,7 +109,18 @@ export async function procesarRecordatoriosVencidos(): Promise<ProcesarRecordato
 
     if (vehiculo.telefono_cliente) {
       const portalUrl = getClientePortalUrl(vehiculo.placa);
-      const mensaje = buildRecordatorioWhatsApp({
+      const mensaje = esJac
+        ? buildRecordatorioAutomaticoFormal({
+            nombre: vehiculo.nombre_cliente,
+            modelo: formatJacModeloDisplay(vehiculo.modelo, vehiculo.nick),
+            placa: vehiculo.placa,
+            fecha: row.fecha_programada,
+            kilometrajeObjetivo: row.kilometraje_objetivo,
+            tallerNombre: await nombreTaller(vehiculo.taller_id),
+            portalUrl,
+            formatKm: (km) => formatKilometraje(km),
+          })
+        : buildRecordatorioWhatsApp({
         nombre,
         placa: vehiculo.placa,
         fechaProgramada: formatDate(row.fecha_programada),
@@ -117,6 +166,17 @@ export async function procesarRecordatoriosVencidos(): Promise<ProcesarRecordato
         placa: vehiculo.placa,
         fechaProgramada: formatDate(row.fecha_programada),
         kilometrajeObjetivo: kmFormatted,
+        ...(esJac
+          ? {
+              formalJac: {
+                nombre: vehiculo.nombre_cliente,
+                modelo: formatJacModeloDisplay(vehiculo.modelo, vehiculo.nick),
+                fecha: row.fecha_programada,
+                kilometrajeObjetivo: row.kilometraje_objetivo,
+                tallerNombre: await nombreTaller(vehiculo.taller_id),
+              },
+            }
+          : {}),
       });
 
       if (skipped) {

@@ -1,5 +1,7 @@
 import { getAppBaseUrl, getClientePortalUrl, normalizePlaca } from "@/lib/format";
 import { getBrand } from "@/lib/brand";
+import { buildRecordatorioAutomaticoFormalHtml } from "@/lib/brand/jac-taller-recordatorios";
+import { formatKilometraje } from "@/lib/format";
 
 export type RecordatorioEmailParams = {
   to: string;
@@ -7,6 +9,14 @@ export type RecordatorioEmailParams = {
   placa: string;
   fechaProgramada: string;
   kilometrajeObjetivo?: string;
+  /** Versión JAC: usa el mensaje formal con trato de «usted». */
+  formalJac?: {
+    nombre: string | null;
+    modelo?: string | null;
+    fecha: string;
+    kilometrajeObjetivo?: number | null;
+    tallerNombre?: string | null;
+  };
 };
 
 function buildRecordatorioEmailHtml(params: RecordatorioEmailParams): string {
@@ -49,7 +59,13 @@ export async function enviarEmailRecordatorio(
         from,
         to: [params.to],
         subject: `Recordatorio de mantenimiento — ${params.placa}`,
-        html: buildRecordatorioEmailHtml(params),
+        html: params.formalJac
+          ? buildRecordatorioAutomaticoFormalHtml({
+              ...params.formalJac,
+              placa: params.placa,
+              formatKm: (km) => formatKilometraje(km),
+            })
+          : buildRecordatorioEmailHtml(params),
       }),
     });
 

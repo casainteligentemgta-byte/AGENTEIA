@@ -3,7 +3,11 @@ import { Badge } from "@/components/ui/badge";
 import { RecordatorioActions } from "@/components/dashboard/recordatorio-actions";
 import { getRecordatorios } from "@/lib/data/dashboard";
 import { formatDate, formatKm } from "@/lib/utils";
-import { getNextServiceInterval } from "@/lib/brand";
+import { getBrand, getNextServiceInterval } from "@/lib/brand";
+import { JacWorkshopRecordatorios } from "@/components/jac/jac-workshop-recordatorios";
+import { buildJacRecordatoriosData } from "@/lib/brand/jac-taller-recordatorios";
+import { getJacRecordatoriosTallerSource } from "@/lib/data/jac-recordatorios-taller";
+import { getMyTaller } from "@/lib/taller";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +19,19 @@ function estadoVariant(estado: string): "default" | "success" | "warning" | "dan
 }
 
 export default async function RecordatoriosPage() {
+  if (getBrand().id === "jac") {
+    const [source, taller] = await Promise.all([getJacRecordatoriosTallerSource(), getMyTaller()]);
+    const data = buildJacRecordatoriosData({
+      tallerNombre: taller?.nombre ?? getBrand().copy.fallbackTallerNombre,
+      recordatorios: source.recordatorios,
+      vehiculos: source.vehiculos,
+      servicios: source.servicios,
+      cargaFallida: source.cargaFallida,
+      confirmacionDisponible: source.confirmacionDisponible,
+    });
+    return <JacWorkshopRecordatorios data={data} />;
+  }
+
   const recordatorios = await getRecordatorios();
 
   return (
